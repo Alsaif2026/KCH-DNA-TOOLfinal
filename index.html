@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNA Risk Predictor — KCH Ophthalmology</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A6B;--teal:#0B6E70;--teal-mid:#1D9E75;--teal-light:#E1F5EE;
+  --amber:#EF9F27;--amber-light:#FAEEDA;--coral:#D85A30;--coral-light:#FAECE7;
+  --red:#C0392B;--red-light:#FDEDEC;
+  --bg:#F5F7FA;--surface:#FFFFFF;--border:#DDE3ED;--border2:#C5CEDF;
+  --text:#0F1923;--text2:#4A5568;--text3:#8A96A8;--r:10px;--r-sm:6px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+.topbar{background:var(--navy);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:200}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-logo{color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.topbar-sub{color:rgba(255,255,255,.5);font-size:12px}
+.topbar-pills{display:flex;gap:6px}
+.pill{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-size:11px;padding:3px 9px;border-radius:20px;letter-spacing:.03em}
+.pill-teal{background:#0B6E70}
+.container{max-width:1080px;margin:0 auto;padding:1.5rem}
+.page-title{font-size:20px;font-weight:600;color:var(--navy);margin-bottom:3px}
+.page-meta{font-size:12px;color:var(--text3);margin-bottom:1.25rem;display:flex;gap:16px;flex-wrap:wrap}
+.page-meta span{display:flex;align-items:center;gap:5px}
+.dot-g{width:6px;height:6px;border-radius:50%;background:var(--teal-mid);flex-shrink:0}
+.main-layout{display:grid;grid-template-columns:1fr 390px;gap:1.25rem;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem}
+.card:last-child{margin-bottom:0}
+.card-head{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:12px;font-weight:500;color:var(--text2)}
+.field .hint{font-size:11px;color:var(--text3);margin-top:1px}
+select,input[type=number]{height:36px;border:1px solid var(--border2);border-radius:var(--r-sm);padding:0 10px;font-size:13px;color:var(--text);background:var(--surface);width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%238A96A8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+select:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,110,112,.12)}
+input[type=range]{width:100%;height:4px;border-radius:2px;outline:none;cursor:pointer;-webkit-appearance:none;border:none;background:linear-gradient(to right,var(--teal-mid) 0%,var(--teal-mid) var(--pct,11%),#DDE3ED var(--pct,11%),#DDE3ED 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--teal);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--teal);border:2px solid #fff;cursor:pointer}
+.slider-row{display:flex;align-items:center;gap:10px;margin-top:4px}
+.slider-val{font-size:13px;font-weight:600;color:var(--text);min-width:66px;text-align:right}
+.ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);padding:0 1px;margin-top:2px}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;position:sticky;top:72px}
+.result-head{background:var(--navy);padding:1rem 1.25rem}
+.rh-label{font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.rh-row{display:flex;align-items:flex-end;justify-content:space-between}
+.rh-pct{font-size:46px;font-weight:700;line-height:1;color:#fff;transition:color .3s}
+.risk-badge{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;border:1.5px solid transparent}
+.rb-low{background:var(--teal-light);color:#0B5940;border-color:#9FD4C0}
+.rb-med{background:var(--amber-light);color:#7A4400;border-color:#F5C87A}
+.rb-high{background:var(--coral-light);color:#8B2B12;border-color:#E8A080}
+.rb-vhigh{background:var(--red-light);color:#7B1F1F;border-color:#F0A0A0}
+.gauge-wrap{padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:#FAFBFD}
+.stats-strip{display:flex;border-bottom:1px solid var(--border)}
+.stat-box{flex:1;padding:10px 12px;text-align:center;border-right:1px solid var(--border)}
+.stat-box:last-child{border-right:none}
+.sv{font-size:17px;font-weight:600;color:var(--text)}
+.sl{font-size:11px;color:var(--text3);margin-top:1px}
+.panel-section{padding:.9rem 1.25rem;border-bottom:1px solid var(--border)}
+.ps-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bar-row:last-child{margin-bottom:0}
+.bar-name{font-size:12px;color:var(--text2);width:122px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .35s ease}
+.bar-sign{font-size:11px;font-weight:700;width:14px;text-align:center;flex-shrink:0}
+.act-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid #F1F3F7;align-items:flex-start}
+.act-item:first-child{padding-top:0}
+.act-item:last-child{border-bottom:none;padding-bottom:0}
+.act-priority{width:20px;height:20px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;margin-top:1px}
+.act-title{font-size:13px;color:var(--text);font-weight:500;line-height:1.35}
+.act-why{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4}
+.footer-note{padding:.75rem 1.25rem;font-size:11px;color:var(--text3);line-height:1.5;background:#FAFBFD;border-top:1px solid var(--border)}
+.info-banner{background:#EBF5F5;border:1px solid rgba(11,110,112,.2);border-radius:var(--r-sm);padding:10px 12px;font-size:12px;color:#0B5940;margin-bottom:1.25rem;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.model-info{background:#F0F4FF;border:1px solid rgba(27,58,107,.15);border-radius:var(--r-sm);padding:10px 14px;margin-top:1rem}
+.model-info-title{font-size:11px;font-weight:600;color:var(--navy);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+.model-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ms-item{text-align:center}
+.ms-val{font-size:14px;font-weight:700;color:var(--navy)}
+.ms-lbl{font-size:10px;color:var(--text3);margin-top:1px}
+@media(max-width:780px){
+  .main-layout{grid-template-columns:1fr}
+  .fg{grid-template-columns:1fr}
+  .result-card{position:static}
+  .container{padding:1rem}
+  .topbar{padding:0 1rem}
+  .topbar-sub,.topbar-pills{display:none}
+  .model-stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div>
+      <div class="topbar-logo">KCH Ophthalmology — DNA Risk Predictor</div>
+      <div class="topbar-sub">King's College Hospital NHS Foundation Trust · Alsaif &amp; Kailani 2026</div>
+    </div>
+  </div>
+  <div class="topbar-pills">
+    <span class="pill">TRIPOD-compliant</span>
+    <span class="pill">Temporally validated</span>
+    <span class="pill">16 features</span>
+    <span class="pill pill-teal">v2.1 · Final</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-title">Did Not Attend (DNA) Risk Predictor</div>
+  <div class="page-meta">
+    <span><span class="dot-g"></span>Logistic regression · Platt calibration · 16 features</span>
+    <span>73,383 face-to-face NHS appointments · Jan 2024–Feb 2026</span>
+    <span>Temporal validation: train 2024 (n=35,639) → test 2025 (n=34,691)</span>
+    <span>AUROC 0.842 · AUPRC 0.607 · Brier 0.120 · Cal. slope 1.038</span>
+    <span>Service base DNA rate: 21.1%</span>
+  </div>
+
+  <div class="info-banner">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="7" stroke="#0B5940" stroke-width="1.5"/><path d="M8 7v5M8 5v.5" stroke="#0B5940" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span><strong>Scheduling decision support only.</strong> Calibrated probabilities are population-level estimates from 73,383 KCH EPIC appointments (Jan 2024–Feb 2026). Virtual, telephone, and private appointments are excluded by design. All associations are observational — not causal. Not a substitute for clinical judgement. KCH R&amp;D and Caldicott Guardian approved. Alsaif &amp; Kailani 2026.</span>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <div class="card">
+        <div class="card-head">Patient demographics</div>
+        <div class="fg">
+          <div class="field"><label>Age (years)</label><input type="number" id="age" value="65" min="0" max="110" oninput="predict()"></div>
+          <div class="field"><label>Gender</label>
+            <select id="gender" onchange="predict()">
+              <option value="female">Female (DNA: 19.2%)</option>
+              <option value="male">Male (DNA: 23.2%)</option>
+            </select>
+          </div>
+          <div class="field full"><label>Ethnicity</label>
+            <select id="ethnicity" onchange="predict()">
+              <optgroup label="Low-risk group · DNA 12–18%">
+                <option value="0">White British (15.9%)</option>
+                <option value="0">White English (12.6%)</option>
+                <option value="0">Asian Chinese (14.0%)</option>
+                <option value="0">Asian Indian (16.2%)</option>
+                <option value="0">Other Asian background (17.6%)</option>
+                <option value="0">Other European (18.0%)</option>
+              </optgroup>
+              <optgroup label="Medium-risk group · DNA 18–24%">
+                <option value="1">White Irish (22.4%)</option>
+                <option value="1">Other White background (16.9%)</option>
+                <option value="1">Asian Pakistani (23.2%)</option>
+                <option value="1">Mixed White &amp; Black Caribbean (20.2%)</option>
+                <option value="1">Mixed White &amp; Black African (23.7%)</option>
+                <option value="1">Any other Mixed background (24.5%)</option>
+              </optgroup>
+              <optgroup label="High-risk group · DNA 23–30%">
+                <option value="2">Black Caribbean (24.9%)</option>
+                <option value="2">Black African (23.0%)</option>
+                <option value="2">Black Somali (30.1%)</option>
+                <option value="2">Black Nigerian (22.8%)</option>
+                <option value="2">Any other Black background (23.9%)</option>
+                <option value="2">Asian Bangladeshi (24.8%)</option>
+                <option value="2">Any other ethnic group (24.9%)</option>
+                <option value="2">Not stated / Unknown (28.9%)</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field"><label>Preferred language</label>
+            <select id="language" onchange="predict()">
+              <option value="0">English (DNA: 20.6%)</option>
+              <option value="1">Non-English (DNA: 26.1%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Historical DNA rate (%)</label>
+            <input type="number" id="hist" value="0" min="0" max="100" oninput="predict()">
+            <div class="hint">From EPIC 'Did Not Attend Rate' field · enter 0 if unknown</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Appointment details</div>
+        <div class="fg">
+          <div class="field full"><label>Department</label>
+            <select id="dept" onchange="predict()">
+              <option value="0.095">Emergency / Urgent (DNA: 9.5%)</option>
+              <option value="0.182" selected>Cataracts (DNA: 18.2%)</option>
+              <option value="0.201">Medical Retina (DNA: 20.1%)</option>
+              <option value="0.201">Vitreo-Retinal (DNA: 20.1%)</option>
+              <option value="0.220">Ocular Motility (DNA: 22.0%)</option>
+              <option value="0.231">Orthoptics (DNA: 23.1%)</option>
+              <option value="0.237">Glaucoma (DNA: 23.7%)</option>
+              <option value="0.239">Uveitis (DNA: 23.9%)</option>
+              <option value="0.275">Cornea (DNA: 27.5%)</option>
+              <option value="0.288">Paediatric Ophthalmology (DNA: 28.8%)</option>
+              <option value="0.309">Oculoplastics (DNA: 30.9%)</option>
+              <option value="0.314">Neuro-ophthalmology (DNA: 31.4%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Appointment type</label>
+            <select id="appttype" onchange="predict()">
+              <option value="0">Follow-up (DNA: 21.0%)</option>
+              <option value="1">First attendance (DNA: 21.3%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Slot length</label>
+            <select id="slot" onchange="predict()">
+              <option value="1">≤15 minutes (DNA: 20.8%)</option>
+              <option value="0">20 minutes (DNA: 19.8%)</option>
+              <option value="0">30 minutes (DNA: 20.3%)</option>
+              <option value="0">45 minutes (DNA: 14.2%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Day of week</label>
+            <select id="dow" onchange="predict()">
+              <option value="0">Sunday (DNA: 3.4%)</option>
+              <option value="0">Saturday (DNA: 8.0%)</option>
+              <option value="0">Thursday (DNA: 19.5%)</option>
+              <option value="0">Tuesday (DNA: 20.5%)</option>
+              <option value="0">Wednesday (DNA: 21.8%)</option>
+              <option value="0">Monday (DNA: 22.3%)</option>
+              <option value="1">Friday (DNA: 24.2%)</option>
+            </select>
+          </div>
+          <div class="field"><label>Appointment time</label>
+            <select id="time" onchange="predict()">
+              <option value="1">Before 9:00 am (DNA: 22.9%)</option>
+              <option value="0">09:00–12:00 (DNA: 18.4%)</option>
+              <option value="0">12:00–14:00 (DNA: 21.6%)</option>
+              <option value="0">14:00–17:00 (DNA: 17.8%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="field"><label>Booking-to-appointment lead time</label>
+            <div class="slider-row">
+              <input type="range" id="lead" min="0" max="180" value="20" step="1" oninput="syncLead(this);predict()">
+              <span class="slider-val" id="leadval">20 days</span>
+            </div>
+            <div class="ticks"><span>Same day</span><span>2 wk</span><span>4 wk</span><span>8 wk</span><span>13 wk</span><span>26 wk+</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="field"><label>Distance from KCH — Denmark Hill (km, straight-line)</label>
+            <div class="slider-row">
+              <input type="range" id="dist" min="0" max="100" value="5" step="0.5" oninput="syncDist(this);predict()">
+              <span class="slider-val" id="distval">5.0 km</span>
+            </div>
+            <div class="ticks"><span>0 km</span><span>3 km</span><span>7 km</span><span>15 km</span><span>30 km</span><span>100 km</span></div>
+            <div class="hint">Derived from postcode. Median: 5.1 km · Mean: 8.2 km. Note: proximity is associated with higher DNA in this inner-city cohort (OR 1.04 per SD — see finding below).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="model-info">
+        <div class="model-info-title">Validated model performance — temporal holdout (2024 train → 2025 test, n=34,691)</div>
+        <div class="model-stats">
+          <div class="ms-item"><div class="ms-val">0.842</div><div class="ms-lbl">AUROC</div></div>
+          <div class="ms-item"><div class="ms-val">0.607</div><div class="ms-lbl">AUPRC</div></div>
+          <div class="ms-item"><div class="ms-val">0.120</div><div class="ms-lbl">Brier score</div></div>
+          <div class="ms-item"><div class="ms-val">1.038</div><div class="ms-lbl">Cal. slope</div></div>
+          <div class="ms-item"><div class="ms-val">75.6%</div><div class="ms-lbl">Sensitivity</div></div>
+          <div class="ms-item"><div class="ms-val">77.9%</div><div class="ms-lbl">Specificity</div></div>
+          <div class="ms-item"><div class="ms-val">47.3%</div><div class="ms-lbl">PPV</div></div>
+          <div class="ms-item"><div class="ms-val">92.4%</div><div class="ms-lbl">NPV</div></div>
+        </div>
+        <div style="margin-top:8px;padding:8px 10px;background:#FFF8EC;border:1px solid #F5C87A;border-radius:5px;font-size:11px;color:#7A4400;line-height:1.5">
+          <strong>Key finding — distance paradox:</strong> Patients living closer to KCH have higher DNA rates (&lt;3 km: 21.9%; &gt;30 km: 18.8%). Geographic proximity is a deprivation marker in this inner-city population — closer postcodes are the most socioeconomically disadvantaged. Distance alone does not predict DNA independently once ethnicity and language are in the model (OR 1.04 per SD, rank 11/16).
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="result-card">
+        <div class="result-head">
+          <div class="rh-label">Calibrated DNA probability</div>
+          <div class="rh-row">
+            <div id="big-pct" class="rh-pct">—%</div>
+            <span class="risk-badge rb-low" id="risk-badge">—</span>
+          </div>
+        </div>
+
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 116" width="220" height="116" style="display:block;margin:0 auto">
+            <path d="M20,105 A90,90,0,0,1,200,105" fill="none" stroke="#E8ECF4" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M20,105 A90,90,0,0,1,200,105" fill="none" stroke="#1D9E75" stroke-width="14" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7" style="transition:stroke-dashoffset .4s ease,stroke .3s ease"/>
+            <text x="20" y="116" text-anchor="middle" font-size="9.5" fill="#8A96A8">0%</text>
+            <text x="110" y="26" text-anchor="middle" font-size="9.5" fill="#8A96A8">25%</text>
+            <text x="200" y="116" text-anchor="middle" font-size="9.5" fill="#8A96A8">50%</text>
+          </svg>
+          <div style="text-align:center;margin-top:-4px;font-size:11px;color:var(--text3)">
+            Intervention threshold: <strong style="color:var(--navy)">≥18.7%</strong> · sensitivity 75.6% · specificity 77.9%
+          </div>
+          <div id="thresh-flag" style="display:none;margin-top:8px;background:#FFF8EC;border:1px solid #F5C87A;border-radius:5px;padding:6px 10px;font-size:12px;color:#7A4400;text-align:center;font-weight:500">Above intervention threshold — action recommended</div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-box"><div class="sv" id="s-pred">—</div><div class="sl">this appt.</div></div>
+          <div class="stat-box"><div class="sv">21.1%</div><div class="sl">service avg</div></div>
+          <div class="stat-box"><div class="sv" id="s-delta">—</div><div class="sl">vs average</div></div>
+          <div class="stat-box"><div class="sv" id="s-decile">—</div><div class="sl">risk decile</div></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="ps-label">Risk factor contributions</div>
+          <div id="bars"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="ps-label">Evidence-informed scheduling actions</div>
+          <div id="actions"></div>
+        </div>
+
+        <div class="panel-section" style="padding-bottom:.9rem">
+          <div class="ps-label">Calibration reference</div>
+          <div id="cal-check" style="font-size:12px;color:var(--text2);line-height:1.55"></div>
+        </div>
+
+        <div class="footer-note">
+          <strong>Model v2.1:</strong> Logistic regression · Platt calibration · 16 features (inc. distance) · TRIPOD-compliant · Temporal validation 2024→2025 · AUROC 0.842 · Cal. slope 1.038 · n=73,383.<br>
+          <strong>Disclaimer:</strong> Scheduling decision support only. Observational associations — not causal. Not a clinical decision tool. KCH R&amp;D / Caldicott approved. Alsaif &amp; Kailani 2026.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── FINAL VALIDATED MODEL v2.1 ────────────────────────────────────────────────
+// 16 features including distance to KCH (Haversine from postcode district centroid)
+// Trained: KCH EPIC 2024 (n=35,639) | Tested: KCH EPIC 2025 (n=34,691)
+// AUROC 0.8417 | AUPRC 0.6070 | Brier 0.1202 | Cal slope 1.038 | threshold 0.1869
+// Alsaif & Kailani, King's College Hospital NHS FT, 2026
+const M = {
+  int: -0.315405,
+  f: {
+    lead_days:   {c:-0.023815, mu:31.0471,  sd:40.2482},
+    lead_bucket: {c: 0.216660, mu: 1.2484,  sd: 1.2501},
+    age:         {c: 0.001318, mu:59.0954,  sd:20.9296},
+    age_sq:      {c: 0.140183, mu:39.3032,  sd:22.2482},
+    age_young:   {c: 0.124740, mu: 0.1845,  sd: 0.3879},
+    age_old:     {c: 0.021513, mu: 0.1657,  sd: 0.3718},
+    is_male:     {c: 0.059276, mu: 0.4670,  sd: 0.4989},
+    non_english: {c: 0.008936, mu: 0.0929,  sd: 0.2903},
+    eth_risk:    {c: 0.070291, mu: 1.0873,  sd: 0.9380},
+    is_first:    {c:-0.111302, mu: 0.2234,  sd: 0.4165},
+    is_friday:   {c: 0.029405, mu: 0.1123,  sd: 0.3158},
+    is_early_am: {c: 0.038679, mu: 0.2300,  sd: 0.4208},
+    hist_dna:    {c: 1.459289, mu:12.4919,  sd:14.1282},
+    dept_rate:   {c: 0.274714, mu: 0.2092,  sd: 0.0532},
+    short_slot:  {c: 0.146375, mu: 0.5857,  sd: 0.4926},
+    dist_km:     {c: 0.036026, mu: 8.1712,  sd:14.5314},
+  }
+};
+
+// Decile lookup [min_pred, max_pred, observed_rate, decile]
+const DEC=[
+  [0.000,0.052,0.021,1],[0.052,0.072,0.025,2],[0.072,0.087,0.033,3],
+  [0.087,0.103,0.068,4],[0.103,0.127,0.087,5],[0.127,0.159,0.134,6],
+  [0.159,0.213,0.223,7],[0.213,0.315,0.333,8],[0.315,0.545,0.455,9],
+  [0.545,1.000,0.696,10]
+];
+
+function sc(k,v){const f=M.f[k];return f.c*(v-f.mu)/f.sd;}
+function sig(x){return 1/(1+Math.exp(-x));}
+function lb(d){return d<=13?0:d<=27?1:d<=55?2:d<=90?3:4;}
+function dec(p){for(const[lo,hi,obs,d]of DEC)if(p>=lo&&p<hi)return{d,obs};return{d:10,obs:0.696};}
+
+function syncLead(el){
+  el.style.setProperty('--pct',((el.value/180)*100).toFixed(1)+'%');
+  document.getElementById('leadval').textContent=el.value+' days';
+}
+function syncDist(el){
+  el.style.setProperty('--pct',((el.value/100)*100).toFixed(1)+'%');
+  document.getElementById('distval').textContent=parseFloat(el.value).toFixed(1)+' km';
+}
+
+function predict(){
+  const age=Math.max(0,Math.min(110,parseFloat(document.getElementById('age').value)||65));
+  const male=document.getElementById('gender').value==='male'?1:0;
+  const eth=parseInt(document.getElementById('ethnicity').value);
+  const ne=parseInt(document.getElementById('language').value);
+  const hist=Math.max(0,Math.min(100,parseFloat(document.getElementById('hist').value)||0));
+  const dept=parseFloat(document.getElementById('dept').value);
+  const first=parseInt(document.getElementById('appttype').value);
+  const ss=parseInt(document.getElementById('slot').value);
+  const fri=parseInt(document.getElementById('dow').value);
+  const eam=parseInt(document.getElementById('time').value);
+  const lead=parseInt(document.getElementById('lead').value);
+  const dist=parseFloat(document.getElementById('dist').value)||5;
+
+  const C={
+    'Historical DNA rate':  sc('hist_dna',hist),
+    'Department base rate': sc('dept_rate',dept),
+    'Lead time (band)':     sc('lead_bucket',lb(lead)),
+    'Short slot (≤15 min)': sc('short_slot',ss),
+    'Age pattern':          sc('age_sq',(age/10)**2)+sc('age',age)+sc('age_young',age<40?1:0)+sc('age_old',age>=80?1:0),
+    'Ethnicity risk':       sc('eth_risk',eth),
+    'Gender (male)':        sc('is_male',male),
+    'Non-English language': sc('non_english',ne),
+    'First attendance':     sc('is_first',first),
+    'Timing (Fri/AM)':      sc('is_friday',fri)+sc('is_early_am',eam),
+    'Lead time (cont.)':    sc('lead_days',lead),
+    'Distance to KCH':      sc('dist_km',dist),
+  };
+
+  const logit=M.int+Object.values(C).reduce((a,b)=>a+b,0);
+  const prob=sig(logit);
+  const pct=Math.round(prob*100);
+  const delta=+(prob*100-21.1).toFixed(1);
+  const {d,obs}=dec(prob);
+
+  document.getElementById('big-pct').textContent=pct+'%';
+  document.getElementById('s-pred').textContent=pct+'%';
+  document.getElementById('s-delta').textContent=(delta>=0?'+':'')+delta+'%';
+  document.getElementById('s-delta').style.color=delta>5?'#D85A30':delta<-2?'#1D9E75':'#4A5568';
+  document.getElementById('s-decile').textContent='D'+d+'/10';
+
+  const arc=document.getElementById('gaugeArc');
+  arc.setAttribute('stroke-dashoffset',(282.7*(1-Math.min(pct/50,1))).toFixed(1));
+
+  let rc,rt,ac;
+  if(pct<15){rc='rb-low';rt='Low risk';ac='#1D9E75';}
+  else if(pct<25){rc='rb-med';rt='Moderate risk';ac='#EF9F27';}
+  else if(pct<35){rc='rb-high';rt='High risk';ac='#D85A30';}
+  else{rc='rb-vhigh';rt='Very high risk';ac='#C0392B';}
+  arc.setAttribute('stroke',ac);
+  const badge=document.getElementById('risk-badge');
+  badge.className='risk-badge '+rc;
+  badge.textContent=rt;
+  document.getElementById('big-pct').style.color=pct<15?'#fff':ac;
+  document.getElementById('thresh-flag').style.display=prob>=0.1869?'block':'none';
+
+  const sorted=Object.entries(C).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  const maxA=Math.max(...sorted.map(x=>Math.abs(x[1])),0.001);
+  document.getElementById('bars').innerHTML=sorted.slice(0,9).map(([n,v])=>{
+    const w=Math.round(Math.abs(v)/maxA*100);
+    const col=v>0.003?'#D85A30':v<-0.003?'#1D9E75':'#8A96A8';
+    const sgn=v>0.003?'↑':v<-0.003?'↓':'—';
+    return`<div class="bar-row"><span class="bar-name" title="${n}">${n}</span><div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col}"></div></div><span class="bar-sign" style="color:${col}">${sgn}</span></div>`;
+  }).join('');
+
+  const acts=[];
+  if(hist>25) acts.push({p:1,t:'Proactive phone call before appointment',w:`Historical DNA rate ${hist}% — dominant predictor (OR 4.30). Direct personal contact is most effective for habitual non-attenders.`,c:'#C0392B'});
+  if(lead>55) acts.push({p:1,t:'Prioritise lead-time reduction',w:`${lead}-day lead time. Validated dose-response: DNA 12.1% (0–2 wk) → 26.1% (>13 wk). Reduce to <28 days where feasible.`,c:'#C0392B'});
+  if(hist>10&&hist<=25) acts.push({p:2,t:'SMS + written reminders (48h and 24h)',w:`Historical DNA rate ${hist}%. Automated dual-channel reminders reduce non-attendance in NHS evidence base.`,c:'#D85A30'});
+  if(ne) acts.push({p:2,t:'Language-concordant reminder materials',w:'Non-English preferred language. English appointment letters may be ineffective. Arrange translated reminder or interpreter confirmation call.',c:'#D85A30'});
+  if(eth===2) acts.push({p:3,t:'Consider patient navigator referral',w:'Ethnicity group associated with DNA 23–30% in this service. Patient navigators reduce non-attendance in high-risk populations.',c:'#D85A30'});
+  if(age>=80) acts.push({p:3,t:'Confirm transport and carer arrangements',w:'Age 80+ group: 19.0% DNA rate. Frailty, transport, and carer availability are modifiable attendance barriers.',c:'#EF9F27'});
+  if(fri) acts.push({p:3,t:'Consider rebooking to Thursday or Tuesday',w:'Friday 24.2% DNA vs Thursday 19.5%. Observational association — may partly reflect clinic-type differences.',c:'#EF9F27'});
+  if(lead>27&&eth===2) acts.push({p:1,t:'Flag for priority booking review',w:'Long wait + high-risk ethnicity: compounding risk. Non-English + >13wk wait → 39.4% DNA in this cohort.',c:'#C0392B'});
+  if(dist<3&&eth===2) acts.push({p:3,t:'Note: proximity ≠ access in this population',w:'Patients closest to KCH include the most socioeconomically deprived postcodes. Short distance does not indicate easy access.`,c:'#EF9F27'});
+  if(!acts.length) acts.push({p:0,t:'Standard pathway — no elevated risk factors',w:'Predicted probability below service average. No specific intervention beyond standard appointment confirmation.',c:'#1D9E75'});
+
+  const pc={1:'#C0392B',2:'#D85A30',3:'#EF9F27',0:'#1D9E75'};
+  document.getElementById('actions').innerHTML=acts.slice(0,5).map(a=>
+    `<div class="act-item"><div class="act-priority" style="background:${pc[a.p]||'#8A96A8'}">${a.p||'✓'}</div><div><div class="act-title">${a.t}</div><div class="act-why">${a.w}</div></div></div>`
+  ).join('');
+
+  document.getElementById('cal-check').innerHTML=
+    `Predicted: <strong>${pct}%</strong> · In temporal validation, appointments with similar predicted risk (decile ${d}/10) had an observed DNA rate of <strong>${Math.round(obs*100)}%</strong>. Calibration slope 1.038 (1.0 = perfect).`;
+}
+
+syncLead(document.getElementById('lead'));
+syncDist(document.getElementById('dist'));
+predict();
+</script>
+</body>
+</html>
